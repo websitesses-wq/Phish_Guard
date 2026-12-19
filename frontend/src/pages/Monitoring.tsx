@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Activity, RefreshCw } from 'lucide-react';
-import { api } from '../api/client';
+import { API_BASE, api } from '../api/client';
 import { StatusPill } from '../components/RiskBadge';
 import type { ModelsMetricsResponse, MonitoringSummaryResponse } from '../types/api';
 
@@ -298,22 +298,22 @@ export function Monitoring({ monitoring, onRefresh }: MonitoringProps) {
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {metrics.plots.msg_training_curves && (
               <figure className="rounded-row border border-pg-divider bg-white p-3">
-                <img src="/api/v1/models/plots/msg_training_curves" alt="DistilBERT 10-epoch loss and validation curves" className="w-full rounded" />
+                <img src={`${API_BASE}/models/plots/msg_training_curves`} alt="DistilBERT 10-epoch loss and validation curves" className="w-full rounded" />
               </figure>
             )}
             {metrics.plots.msg_evaluation && (
               <figure className="rounded-row border border-pg-divider bg-white p-3">
-                <img src="/api/v1/models/plots/msg_evaluation" alt="DistilBERT confusion matrix and ROC curve" className="w-full rounded" />
+                <img src={`${API_BASE}/models/plots/msg_evaluation`} alt="DistilBERT confusion matrix and ROC curve" className="w-full rounded" />
               </figure>
             )}
             {metrics.plots.url_evaluation && (
               <figure className="rounded-row border border-pg-divider bg-white p-3">
-                <img src="/api/v1/models/plots/url_evaluation" alt="CatBoost URL confusion matrix and ROC curve" className="w-full rounded" />
+                <img src={`${API_BASE}/models/plots/url_evaluation`} alt="CatBoost URL confusion matrix and ROC curve" className="w-full rounded" />
               </figure>
             )}
             {metrics.plots.url_shap && (
               <figure className="rounded-row border border-pg-divider bg-white p-3">
-                <img src="/api/v1/models/plots/url_shap" alt="CatBoost top 12 SHAP feature importances" className="w-full rounded" />
+                <img src={`${API_BASE}/models/plots/url_shap`} alt="CatBoost top 12 SHAP feature importances" className="w-full rounded" />
               </figure>
             )}
           </div>

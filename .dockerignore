@@ -1,0 +1,11 @@
+.git
+.venv
+frontend
+Datasets
+ml
+catboost_info
+__pycache__
+*.pyc
+backend/data
+backend/tests
+.pytest_cache
