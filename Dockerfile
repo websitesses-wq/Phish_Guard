@@ -1,10 +1,19 @@
+# Stage 1: Build the React + TypeScript frontend
+FROM node:20-alpine AS frontend-builder
+WORKDIR /build/frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
+
+# Stage 2: Full-stack FastAPI + ML + built frontend on one port
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     DISABLE_MODEL_SOURCE_CHECK=True \
     FLAGS_use_mkldnn=0 \
-    PORT=8000
+    PORT=7860
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libgomp1 libglib2.0-0 libgl1 && \
@@ -20,8 +29,12 @@ RUN pip install --no-cache-dir -r requirements-deploy.txt
 
 COPY backend ./backend
 COPY Trained_Models ./Trained_Models
+COPY --from=frontend-builder /build/frontend/dist ./frontend/dist
+
+# Guard against deploying a tiny Git LFS pointer instead of real DistilBERT weights.
+RUN python -c "from pathlib import Path; p=Path('Trained_Models/message_distilbert/model/model.safetensors'); assert p.exists() and p.stat().st_size > 100_000_000, f'model.safetensors is missing or an LFS pointer ({p.stat().st_size if p.exists() else 0} bytes). Ensure Git LFS is enabled on your deploy host.'"
 
 RUN mkdir -p /app/backend/data
 
-EXPOSE 8000
-CMD ["sh", "-c", "uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port ${PORT}"]
+EXPOSE 7860
+CMD ["sh", "-c", "uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port ${PORT:-7860}"]

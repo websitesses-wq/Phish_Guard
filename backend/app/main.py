@@ -3,17 +3,21 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from .api.v1.routes import router as v1_router
-from .config import settings
+from .config import ROOT_DIR, settings
 from .deps import build_container
 from .schemas.contracts import ErrorDetail, ErrorResponse
 from .services.analysis_service import new_request_id
+
+FRONTEND_DIST = ROOT_DIR / "frontend" / "dist"
 
 
 @asynccontextmanager
@@ -90,7 +94,22 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
 
 app.include_router(v1_router, prefix=settings.api_prefix)
 
+# Serve built React frontend from the same origin when frontend/dist exists
+# (used by Docker / single-service deployments; ignored during Vite dev server).
+if (FRONTEND_DIST / "index.html").is_file():
+    _assets_dir = FRONTEND_DIST / "assets"
+    if _assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(_assets_dir)), name="assets")
 
-@app.get("/")
-def root():
-    return {"service": "PhishGuard API", "docs": "/docs", "health": f"{settings.api_prefix}/health"}
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def serve_frontend(full_path: str):
+        if full_path.startswith(("api/", "docs", "redoc", "openapi.json")):
+            raise HTTPException(status_code=404, detail="Not found")
+        candidate = (FRONTEND_DIST / full_path).resolve()
+        if full_path and candidate.is_file() and str(candidate).startswith(str(FRONTEND_DIST.resolve())):
+            return FileResponse(str(candidate))
+        return FileResponse(str(FRONTEND_DIST / "index.html"))
+else:
+    @app.get("/")
+    def root():
+        return {"service": "PhishGuard API", "docs": "/docs", "health": f"{settings.api_prefix}/health"}

@@ -35,12 +35,29 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   } catch {
     throw new ApiError(0, 'NETWORK_ERROR', 'Could not reach the PhishGuard API server. Make sure the backend is running.', null, true);
   }
+  const contentType = res.headers.get('content-type') || '';
   const text = await res.text();
   let data: unknown = null;
-  try {
-    data = text ? JSON.parse(text) : null;
-  } catch {
-    throw new ApiError(res.status, 'BAD_RESPONSE', 'Server returned an unexpected response.', null, true);
+  if (text && contentType.includes('application/json')) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      throw new ApiError(res.status, 'BAD_RESPONSE', 'Server returned invalid JSON.', null, true);
+    }
+  } else if (text && text.trim().startsWith('<')) {
+    throw new ApiError(
+      res.status,
+      'API_NOT_CONNECTED',
+      'Cannot reach the PhishGuard ML backend at /api/v1. Deploy using the root Dockerfile (single-service) or set VITE_API_BASE_URL to your running FastAPI URL.',
+      null,
+      false,
+    );
+  } else if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      throw new ApiError(res.status, 'BAD_RESPONSE', 'Server returned an unexpected response.', null, true);
+    }
   }
   if (!res.ok) {
     const err = (data as ApiErrorPayload)?.error;

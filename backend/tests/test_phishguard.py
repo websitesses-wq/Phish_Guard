@@ -28,6 +28,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 
+from app.config import settings
 from app.features.url_features import (
     FEATURE_NAMES,
     FEATURE_SCHEMA_CHECKSUM,
@@ -38,9 +39,16 @@ from app.main import app
 
 
 @pytest.fixture(scope="module")
-def client():
-    with TestClient(app) as tc:
-        yield tc
+def client(tmp_path_factory):
+    # Isolate pytest from the runtime SQLite database so tests never leave rows behind.
+    orig_db = settings.db_path
+    temp_db = tmp_path_factory.mktemp("pg_db") / "test_phishguard.db"
+    object.__setattr__(settings, "db_path", temp_db)
+    try:
+        with TestClient(app) as tc:
+            yield tc
+    finally:
+        object.__setattr__(settings, "db_path", orig_db)
 
 
 def _make_png_bytes(width: int = 120, height: int = 60, color=(255, 255, 255)) -> bytes:

@@ -47,7 +47,7 @@ _TACTIC_SPECS: list[tuple[str, str, re.Pattern[str], str]] = [
         "secrecy",
         "Secrecy / Isolation",
         re.compile(
-            r"\b(confidential|keep (?:this )?(?:secret|private|confidential)|do not share|don'?t tell|"
+            r"\b(confidential|keep (?:this )?(?:secret|private|confidential)|do not share|do not tell|don'?t tell|"
             r"do not inform|strictly private|remain on (?:the )?(?:call|line|video)|disconnect nobody|"
             r"undisclosed|discreet)\b",
             re.I,
