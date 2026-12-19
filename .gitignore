@@ -1,0 +1,38 @@
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+
+# Frontend dependencies & build output
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Runtime SQLite database & local env/secrets
+backend/data/*.db
+backend/data/*.db-shm
+backend/data/*.db-wal
+.env
+.env.*
+*.local
+
+# Raw datasets & large external caches (keep fictional OCR samples)
+Datasets/*.csv
+Datasets/external_url_benchmark/
+!Datasets/ocr_test_samples/
+!Datasets/ocr_test_samples/*.png
+
+# Regenerable prepared splits & training scratch logs
+Trained_Models/data_prepared/
+catboost_info/
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

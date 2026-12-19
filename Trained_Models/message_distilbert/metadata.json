@@ -1,0 +1,338 @@
+{
+  "model_id": "distilbert-msg-v1",
+  "task": "message_suspicious_classification",
+  "base_checkpoint": "distilbert-base-uncased",
+  "tokenizer_pairing": "distilbert-base-uncased",
+  "max_length": 256,
+  "epochs_trained": 10,
+  "best_epoch_selected": 6,
+  "device_trained": "cuda",
+  "mixed_precision": true,
+  "batch_size": 32,
+  "learning_rate": 2e-05,
+  "class_weighting": "inverse_frequency_balanced",
+  "temperature_scaling": 1.8042,
+  "total_train_seconds": 818.44,
+  "artifact_dir": "model",
+  "weights_file": "model.safetensors",
+  "weights_sha256": "b7e9d20cdcffd33e20181c93f5fdcda750db0b70e9dcf09169b10799a6a0feec",
+  "weights_bytes": 267832560,
+  "trained_at": "2026-12-19T10:39:48.984564+00:00",
+  "validation_metrics_before_calibration": {
+    "threshold": 0.5,
+    "accuracy": 0.9888,
+    "precision": 0.9732,
+    "recall": 0.9668,
+    "f1": 0.97,
+    "roc_auc": 0.9987,
+    "pr_auc": 0.996,
+    "brier_score": 0.011,
+    "ece": 0.0115,
+    "confusion_matrix": {
+      "tn": 1294,
+      "fp": 8,
+      "fn": 10,
+      "tp": 291
+    }
+  },
+  "validation_metrics_after_calibration": {
+    "threshold": 0.5,
+    "accuracy": 0.9888,
+    "precision": 0.9732,
+    "recall": 0.9668,
+    "f1": 0.97,
+    "roc_auc": 0.9987,
+    "pr_auc": 0.996,
+    "brier_score": 0.0103,
+    "ece": 0.0084,
+    "confusion_matrix": {
+      "tn": 1294,
+      "fp": 8,
+      "fn": 10,
+      "tp": 291
+    }
+  },
+  "final_epoch_10_validation_metrics": {
+    "epoch": 10,
+    "train_loss": 0.0001,
+    "val_loss": 0.0768,
+    "val_accuracy": 0.9888,
+    "val_precision": 0.9732,
+    "val_recall": 0.9668,
+    "val_f1": 0.97,
+    "val_roc_auc": 0.9983,
+    "val_pr_auc": 0.9959,
+    "epoch_seconds": 80.4
+  },
+  "test_metrics": {
+    "threshold": 0.5,
+    "accuracy": 0.9931,
+    "precision": 0.9866,
+    "recall": 0.9767,
+    "f1": 0.9816,
+    "roc_auc": 0.9988,
+    "pr_auc": 0.9964,
+    "brier_score": 0.006,
+    "ece": 0.008,
+    "confusion_matrix": {
+      "tn": 1299,
+      "fp": 4,
+      "fn": 7,
+      "tp": 294
+    },
+    "brier_before_calibration": 0.0065,
+    "ece_before_calibration": 0.0069,
+    "f1_ci_95": [
+      0.9687,
+      0.9913
+    ],
+    "roc_auc_ci_95": [
+      0.9969,
+      0.9999
+    ]
+  },
+  "slice_metrics": {
+    "email": {
+      "count": 830,
+      "threshold": 0.5,
+      "accuracy": 0.9964,
+      "precision": 0.9903,
+      "recall": 0.9951,
+      "f1": 0.9927,
+      "roc_auc": 0.9999,
+      "pr_auc": 0.9997,
+      "brier_score": 0.0034,
+      "ece": 0.0079,
+      "confusion_matrix": {
+        "tn": 623,
+        "fp": 2,
+        "fn": 1,
+        "tp": 204
+      }
+    },
+    "sms": {
+      "count": 774,
+      "threshold": 0.5,
+      "accuracy": 0.9897,
+      "precision": 0.9783,
+      "recall": 0.9375,
+      "f1": 0.9574,
+      "roc_auc": 0.9959,
+      "pr_auc": 0.9847,
+      "brier_score": 0.0088,
+      "ece": 0.0081,
+      "confusion_matrix": {
+        "tn": 676,
+        "fp": 2,
+        "fn": 6,
+        "tp": 90
+      }
+    }
+  },
+  "synthetic_sanity_check": {
+    "count": 10,
+    "note": "Isolated repeated synthetic CSV (10 unique sentences), excluded from main test metrics.",
+    "threshold": 0.5,
+    "accuracy": 0.9,
+    "precision": 1.0,
+    "recall": 0.8,
+    "f1": 0.8889,
+    "roc_auc": 1.0,
+    "pr_auc": 1.0,
+    "brier_score": 0.0977,
+    "ece": 0.099,
+    "confusion_matrix": {
+      "tn": 5,
+      "fp": 0,
+      "fn": 1,
+      "tp": 4
+    }
+  },
+  "baselines_comparison": {
+    "naive_majority": {
+      "threshold": 0.5,
+      "accuracy": 0.8123,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "roc_auc": 0.5,
+      "pr_auc": 0.1877,
+      "brier_score": 0.1524,
+      "ece": 0.0003,
+      "confusion_matrix": {
+        "tn": 1303,
+        "fp": 0,
+        "fn": 301,
+        "tp": 0
+      }
+    },
+    "tfidf_logistic_regression": {
+      "threshold": 0.5,
+      "accuracy": 0.9844,
+      "precision": 0.9539,
+      "recall": 0.9635,
+      "f1": 0.9587,
+      "roc_auc": 0.9978,
+      "pr_auc": 0.9901,
+      "brier_score": 0.0293,
+      "ece": 0.1083,
+      "confusion_matrix": {
+        "tn": 1289,
+        "fp": 14,
+        "fn": 11,
+        "tp": 290
+      },
+      "train_seconds": 3.72
+    },
+    "distilbert_10ep_best_ckpt": {
+      "threshold": 0.5,
+      "accuracy": 0.9931,
+      "precision": 0.9866,
+      "recall": 0.9767,
+      "f1": 0.9816,
+      "roc_auc": 0.9988,
+      "pr_auc": 0.9964,
+      "brier_score": 0.006,
+      "ece": 0.008,
+      "confusion_matrix": {
+        "tn": 1299,
+        "fp": 4,
+        "fn": 7,
+        "tp": 294
+      },
+      "brier_before_calibration": 0.0065,
+      "ece_before_calibration": 0.0069,
+      "f1_ci_95": [
+        0.9687,
+        0.9913
+      ],
+      "roc_auc_ci_95": [
+        0.9969,
+        0.9999
+      ]
+    }
+  },
+  "tactic_label_note": "Uploaded message datasets provide binary ham/spam labels only, not ground-truth multi-label social-engineering tactic annotations. Tactic tags in the app are therefore explicitly labeled as rule-based indicators.",
+  "epoch_history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.3456,
+      "val_loss": 0.0584,
+      "val_accuracy": 0.9832,
+      "val_precision": 0.9597,
+      "val_recall": 0.9502,
+      "val_f1": 0.9549,
+      "val_roc_auc": 0.9962,
+      "val_pr_auc": 0.989,
+      "epoch_seconds": 83.91
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.0615,
+      "val_loss": 0.048,
+      "val_accuracy": 0.9863,
+      "val_precision": 0.9635,
+      "val_recall": 0.9635,
+      "val_f1": 0.9635,
+      "val_roc_auc": 0.9985,
+      "val_pr_auc": 0.9943,
+      "epoch_seconds": 80.63
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.0291,
+      "val_loss": 0.0726,
+      "val_accuracy": 0.9832,
+      "val_precision": 0.9335,
+      "val_recall": 0.9801,
+      "val_f1": 0.9562,
+      "val_roc_auc": 0.9987,
+      "val_pr_auc": 0.9952,
+      "epoch_seconds": 80.44
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.0144,
+      "val_loss": 0.0516,
+      "val_accuracy": 0.9881,
+      "val_precision": 0.97,
+      "val_recall": 0.9668,
+      "val_f1": 0.9684,
+      "val_roc_auc": 0.9988,
+      "val_pr_auc": 0.9959,
+      "epoch_seconds": 82.57
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.0043,
+      "val_loss": 0.0692,
+      "val_accuracy": 0.9875,
+      "val_precision": 0.9795,
+      "val_recall": 0.9535,
+      "val_f1": 0.9663,
+      "val_roc_auc": 0.9981,
+      "val_pr_auc": 0.9952,
+      "epoch_seconds": 83.51
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.0003,
+      "val_loss": 0.0672,
+      "val_accuracy": 0.9888,
+      "val_precision": 0.9732,
+      "val_recall": 0.9668,
+      "val_f1": 0.97,
+      "val_roc_auc": 0.9987,
+      "val_pr_auc": 0.996,
+      "epoch_seconds": 81.97
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.0002,
+      "val_loss": 0.0698,
+      "val_accuracy": 0.9888,
+      "val_precision": 0.9764,
+      "val_recall": 0.9635,
+      "val_f1": 0.9699,
+      "val_roc_auc": 0.9986,
+      "val_pr_auc": 0.9959,
+      "epoch_seconds": 80.24
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.0002,
+      "val_loss": 0.0733,
+      "val_accuracy": 0.9888,
+      "val_precision": 0.9764,
+      "val_recall": 0.9635,
+      "val_f1": 0.9699,
+      "val_roc_auc": 0.998,
+      "val_pr_auc": 0.9955,
+      "epoch_seconds": 81.97
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.0001,
+      "val_loss": 0.0765,
+      "val_accuracy": 0.9888,
+      "val_precision": 0.9732,
+      "val_recall": 0.9668,
+      "val_f1": 0.97,
+      "val_roc_auc": 0.9983,
+      "val_pr_auc": 0.9959,
+      "epoch_seconds": 81.36
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.0001,
+      "val_loss": 0.0768,
+      "val_accuracy": 0.9888,
+      "val_precision": 0.9732,
+      "val_recall": 0.9668,
+      "val_f1": 0.97,
+      "val_roc_auc": 0.9983,
+      "val_pr_auc": 0.9959,
+      "epoch_seconds": 80.4
+    }
+  ]
+}

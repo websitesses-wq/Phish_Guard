@@ -1,0 +1,159 @@
+import type {
+  AnalysisResponse,
+  ApiErrorPayload,
+  HealthResponse,
+  ModelsMetricsResponse,
+  MonitoringSummaryResponse,
+  SimulatorGrade,
+  SimulatorOption,
+  SimulatorProgress,
+  SimulatorScenario,
+} from '../types/api';
+
+const BASE = '/api/v1';
+
+export class ApiError extends Error {
+  code: string;
+  field?: string | null;
+  status: number;
+  retryable: boolean;
+
+  constructor(status: number, code: string, message: string, field?: string | null, retryable = false) {
+    super(message);
+    this.status = status;
+    this.code = code;
+    this.field = field;
+    this.retryable = retryable;
+  }
+}
+
+async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}${path}`, init);
+  } catch {
+    throw new ApiError(0, 'NETWORK_ERROR', 'Could not reach the PhishGuard API server. Make sure the backend is running.', null, true);
+  }
+  const text = await res.text();
+  let data: unknown = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    throw new ApiError(res.status, 'BAD_RESPONSE', 'Server returned an unexpected response.', null, true);
+  }
+  if (!res.ok) {
+    const err = (data as ApiErrorPayload)?.error;
+    throw new ApiError(
+      res.status,
+      err?.code ?? 'REQUEST_FAILED',
+      err?.message ?? 'The request could not be completed.',
+      err?.field,
+      err?.retryable ?? false,
+    );
+  }
+  return data as T;
+}
+
+export const api = {
+  health: () => requestJson<HealthResponse>('/health'),
+
+  analyzeUrl: (payload: { url: string; include_reputation: boolean; save_history: boolean }) =>
+    requestJson<AnalysisResponse>('/analyze/url', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+
+  analyzeMessage: (payload: {
+    text: string;
+    extract_urls: boolean;
+    include_reputation: boolean;
+    save_history: boolean;
+  }) =>
+    requestJson<AnalysisResponse>('/analyze/message', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+
+  analyzeScreenshot: (formData: FormData) =>
+    requestJson<AnalysisResponse>('/analyze/screenshot', {
+      method: 'POST',
+      body: formData,
+    }),
+
+  analyzeCombined: (payload: {
+    message_text?: string;
+    urls: string[];
+    extract_urls_from_message: boolean;
+    ocr_origin: boolean;
+    include_reputation: boolean;
+    save_history: boolean;
+  }) =>
+    requestJson<AnalysisResponse>('/analyze/combined', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+
+  listScenarios: () =>
+    requestJson<{
+      scenarios: SimulatorScenario[];
+      signal_options: SimulatorOption[];
+      action_options: SimulatorOption[];
+      note: string;
+    }>('/simulator/scenarios'),
+
+  submitAttempt: (payload: {
+    scenario_id: string;
+    selected_signals: string[];
+    selected_action: string;
+    session_key?: string;
+    save_progress: boolean;
+  }) =>
+    requestJson<{ result: SimulatorGrade; progress: SimulatorProgress | null }>('/simulator/attempts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+
+  getSimulatorProgress: (sessionKey: string) =>
+    requestJson<{ progress: SimulatorProgress }>(`/simulator/progress?session_key=${encodeURIComponent(sessionKey)}`),
+
+  monitoringSummary: () => requestJson<MonitoringSummaryResponse>('/monitoring/summary'),
+
+  simulateDrift: (shiftType: 'long_urls_with_symbols' | 'short_urgent_messages' | 'reset') =>
+    requestJson<{ action: string; shift_type?: string; removed_rows?: number }>('/monitoring/simulate-drift', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ shift_type: shiftType }),
+    }),
+
+  modelsMetrics: () => requestJson<ModelsMetricsResponse>('/models/metrics'),
+
+  listHistory: (limit = 100) =>
+    requestJson<{
+      total: number;
+      items: Array<{
+        request_id: string;
+        input_type: 'url' | 'message' | 'screenshot' | 'combined';
+        safe_summary: string;
+        created_at: string;
+        risk_category: 'LOW' | 'MEDIUM' | 'HIGH';
+        status: 'completed' | 'partial';
+        model_versions: Record<string, string | null>;
+        policy_version: string;
+        evidence_preview: Array<{
+          source_module: string;
+          finding_code: string;
+          safe_summary: string;
+          attribution_ref?: string;
+        }>;
+      }>;
+    }>(`/history?limit=${limit}`),
+
+  clearHistory: () => requestJson<{ deleted_count: number }>('/history', { method: 'DELETE' }),
+
+  deleteHistoryItem: (requestId: string) =>
+    requestJson<{ deleted_request_id: string }>(`/history/${encodeURIComponent(requestId)}`, { method: 'DELETE' }),
+};

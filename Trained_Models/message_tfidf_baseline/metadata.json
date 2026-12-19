@@ -1,0 +1,22 @@
+{
+  "model_id": "tfidf-logreg-msg-v1",
+  "test_metrics": {
+    "threshold": 0.5,
+    "accuracy": 0.9844,
+    "precision": 0.9539,
+    "recall": 0.9635,
+    "f1": 0.9587,
+    "roc_auc": 0.9978,
+    "pr_auc": 0.9901,
+    "brier_score": 0.0293,
+    "ece": 0.1083,
+    "confusion_matrix": {
+      "tn": 1289,
+      "fp": 14,
+      "fn": 11,
+      "tp": 290
+    },
+    "train_seconds": 3.72
+  },
+  "trained_at": "2026-12-19T10:25:17.099278+00:00"
+}

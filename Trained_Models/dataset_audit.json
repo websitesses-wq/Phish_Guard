@@ -1,0 +1,224 @@
+{
+  "generated_at": "2026-12-19T10:20:40.654883+00:00",
+  "message_datasets": {
+    "files": [
+      {
+        "filename": "email_spam_dataset.csv",
+        "bytes": 18560,
+        "md5": "366342917a164c2e72ec0a1e75858084",
+        "encoding": "utf-8",
+        "raw_rows": 320,
+        "raw_columns": [
+          "email_text",
+          "label"
+        ],
+        "detected_source_type": "synthetic_email",
+        "invalid_or_empty_rows": 0,
+        "unique_messages": 10,
+        "duplicate_ratio": 0.9688,
+        "class_counts_raw": {
+          "0": 151,
+          "1": 169
+        },
+        "action": "isolated_as_synthetic_sanity_check_only"
+      },
+      {
+        "filename": "emails.csv",
+        "bytes": 8954755,
+        "md5": "8ead76b237d8690efbe2b634d855f1dc",
+        "encoding": "utf-8",
+        "raw_rows": 5728,
+        "raw_columns": [
+          "text",
+          "spam"
+        ],
+        "detected_source_type": "email",
+        "invalid_or_empty_rows": 0,
+        "unique_messages": 5532,
+        "duplicate_ratio": 0.0342,
+        "class_counts_raw": {
+          "0": 4360,
+          "1": 1368
+        },
+        "action": "included_in_primary_pool"
+      },
+      {
+        "filename": "spam email.csv",
+        "bytes": 503663,
+        "md5": "008dcf9ca6aab621d3b3831db6815867",
+        "encoding": "latin-1",
+        "raw_rows": 5572,
+        "raw_columns": [
+          "v1",
+          "v2",
+          "Unnamed: 2",
+          "Unnamed: 3",
+          "Unnamed: 4"
+        ],
+        "detected_source_type": "sms",
+        "invalid_or_empty_rows": 0,
+        "unique_messages": 5157,
+        "duplicate_ratio": 0.0745,
+        "class_counts_raw": {
+          "0": 4825,
+          "1": 747
+        },
+        "action": "skipped_latin1_reencoding_of:spam-emails.csv"
+      },
+      {
+        "filename": "spam-emails.csv",
+        "bytes": 480130,
+        "md5": "4566fe81ccd7961063e393a99e8ec2f1",
+        "encoding": "utf-8",
+        "raw_rows": 5572,
+        "raw_columns": [
+          "Category",
+          "Message"
+        ],
+        "detected_source_type": "sms",
+        "invalid_or_empty_rows": 0,
+        "unique_messages": 5156,
+        "duplicate_ratio": 0.0747,
+        "class_counts_raw": {
+          "0": 4825,
+          "1": 747
+        },
+        "action": "included_in_primary_pool"
+      },
+      {
+        "filename": "spam.csv",
+        "bytes": 503663,
+        "md5": "008dcf9ca6aab621d3b3831db6815867",
+        "encoding": "latin-1",
+        "raw_rows": 5572,
+        "raw_columns": [
+          "v1",
+          "v2",
+          "Unnamed: 2",
+          "Unnamed: 3",
+          "Unnamed: 4"
+        ],
+        "detected_source_type": "sms",
+        "invalid_or_empty_rows": 0,
+        "unique_messages": 5157,
+        "duplicate_ratio": 0.0745,
+        "class_counts_raw": {
+          "0": 4825,
+          "1": 747
+        },
+        "action": "skipped_byte_identical_duplicate_of:spam email.csv"
+      },
+      {
+        "filename": "spamm.csv",
+        "bytes": 480130,
+        "md5": "4566fe81ccd7961063e393a99e8ec2f1",
+        "encoding": "utf-8",
+        "raw_rows": 5572,
+        "raw_columns": [
+          "Category",
+          "Message"
+        ],
+        "detected_source_type": "sms",
+        "invalid_or_empty_rows": 0,
+        "unique_messages": 5156,
+        "duplicate_ratio": 0.0747,
+        "class_counts_raw": {
+          "0": 4825,
+          "1": 747
+        },
+        "action": "skipped_byte_identical_duplicate_of:spam-emails.csv"
+      }
+    ],
+    "encoding_duplicates_dropped": 0,
+    "exact_duplicates_dropped": 612,
+    "label_conflicts_dropped": 0,
+    "total_unique_real_messages": 10688,
+    "synthetic_sanity_check_unique": 10,
+    "char_length_stats": {
+      "p50": 196.0,
+      "p95": 3212.2999999999993,
+      "max": 43816
+    },
+    "splits": {
+      "train": {
+        "total": 7481,
+        "label_counts": {
+          "0": 6075,
+          "1": 1406
+        },
+        "source_counts": {
+          "email": 3872,
+          "sms": 3609
+        }
+      },
+      "val": {
+        "total": 1603,
+        "label_counts": {
+          "0": 1302,
+          "1": 301
+        },
+        "source_counts": {
+          "email": 830,
+          "sms": 773
+        }
+      },
+      "test": {
+        "total": 1604,
+        "label_counts": {
+          "0": 1303,
+          "1": 301
+        },
+        "source_counts": {
+          "email": 830,
+          "sms": 774
+        }
+      }
+    },
+    "zero_overlap_verified": true,
+    "note": "Byte-identical duplicate CSVs and latin-1 re-encoded copies of the SMS dataset were removed prior to splitting. The small repeated synthetic CSV (10 unique rows) is isolated as a sanity-check set rather than mixed into held-out evaluation."
+  },
+  "url_dataset": {
+    "source": "Hugging Face pirocheto/phishing-url (real legitimate & phishing URLs with deep paths)",
+    "license": "CC BY 4.0",
+    "local_file": "Datasets\\external_url_benchmark\\pirocheto_phishing_url_clean.csv",
+    "raw_rows": 11430,
+    "unique_urls_available": 11429,
+    "usable_rows": 11429,
+    "skipped_malformed": 0,
+    "conflicts_dropped": 0,
+    "feature_schema_version": "url-features-v1",
+    "feature_schema_checksum": "daceebd45f801a54",
+    "feature_count": 46,
+    "label_mapping": "phishing -> 1; legitimate -> 0",
+    "split_method": "GroupShuffleSplit by registrable_domain (zero domain overlap across splits)",
+    "splits": {
+      "train": {
+        "rows": 8107,
+        "phishing": 4145,
+        "legit": 3962
+      },
+      "val": {
+        "rows": 1750,
+        "phishing": 917,
+        "legit": 833
+      },
+      "test": {
+        "rows": 1572,
+        "phishing": 652,
+        "legit": 920
+      }
+    },
+    "path_presence_ratio_by_class": {
+      "0": {
+        "0": 0.3874,
+        "1": 0.6126
+      },
+      "1": {
+        "0": 0.1983,
+        "1": 0.8017
+      }
+    },
+    "dataset_caveat": "Chosen over PhiUSIIL for primary training because PhiUSIIL contained 0% legitimate URLs with paths, which caused severe path-length false positives. Only inference-time lexical/structural features are used; all external DNS/WHOIS/HTML columns in the source dataset are excluded.",
+    "updated_at": "2026-12-19T10:47:25.048300+00:00"
+  }
+}

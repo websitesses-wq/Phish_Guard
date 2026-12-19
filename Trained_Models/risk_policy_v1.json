@@ -1,0 +1,32 @@
+{
+  "policy_version": "risk-policy-v1",
+  "created_at": "2026-12-19T10:47:42.407531+00:00",
+  "selection_method": "Validation-curve threshold selection: LOW/MEDIUM boundary targets >=97% phishing recall to reduce missed threats; MEDIUM/HIGH boundary targets >=96% precision to limit false alarms.",
+  "url_thresholds": {
+    "medium_threshold": 0.15,
+    "high_threshold": 0.74,
+    "validation_at_medium": {
+      "recall": 0.9586,
+      "precision": 0.7223
+    },
+    "validation_at_high": {
+      "recall": 0.6129,
+      "precision": 0.9607
+    }
+  },
+  "message_thresholds": {
+    "medium_threshold": 0.27,
+    "high_threshold": 0.47,
+    "validation_at_medium": {
+      "recall": 0.9701,
+      "precision": 0.9637
+    },
+    "validation_at_high": {
+      "recall": 0.9668,
+      "precision": 0.9732
+    }
+  },
+  "reputation_override_rule": "A confirmed 'malicious' reputation lookup escalates risk to at least HIGH while keeping the classifier probability separate. 'no_result' and 'unavailable' never lower risk.",
+  "combined_rule": "Final category takes the highest risk category across completed modules (URL, message, reputation). Unavailable or failed modules are surfaced explicitly as partial status.",
+  "disclaimer": "PhishGuard provides an automated, indicative assessment for awareness and decision support. It can make mistakes and cannot guarantee that a URL, message or screenshot is safe or malicious. Do not rely on it as the only security control. Verify unexpected requests through an independently obtained official contact channel."
+}

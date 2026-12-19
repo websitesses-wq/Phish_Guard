@@ -1,0 +1,107 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --pg-canvas: #CACCDD;
+  --pg-surface: #FFFFFF;
+  --pg-card: #FDFDFD;
+  --pg-border: #D9D9D9;
+  --pg-text: #17191D;
+  --pg-body: #252A31;
+  --pg-muted: #686B72;
+  --pg-chart-bar: #D7D7D7;
+  --pg-chart-active: #1E1E1E;
+  --pg-low: #2F895B;
+  --pg-low-bg: #EAF5EE;
+  --pg-medium: #B87924;
+  --pg-medium-bg: #FFF3DF;
+  --pg-high: #BD4A4A;
+  --pg-high-bg: #F9EAEA;
+  --pg-info: #477BC6;
+  --pg-info-bg: #EEF3FC;
+  --pg-radius-panel: 18px;
+  --pg-radius-row: 6px;
+  --pg-gap-panel: 38px;
+  --pg-font: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--pg-canvas);
+  color: var(--pg-body);
+  font-family: var(--pg-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+.pg-panel {
+  background: var(--pg-surface);
+  border-radius: var(--pg-radius-panel);
+  border: 1px solid rgba(23, 25, 29, 0.06);
+  box-shadow: 0 2px 10px rgba(23, 25, 29, 0.04);
+}
+
+.pg-dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(380px, 0.84fr) minmax(600px, 1fr);
+  grid-template-rows: minmax(430px, auto) minmax(470px, 1fr);
+  gap: 38px;
+}
+
+.pg-recent-checks {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+
+.pg-threat-analytics {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.pg-recent-analysis {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+@media (max-width: 1359px) and (min-width: 1100px) {
+  .pg-dashboard-grid {
+    grid-template-columns: minmax(360px, 410px) minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+
+@media (max-width: 1099px) {
+  .pg-dashboard-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    gap: 24px;
+  }
+  .pg-recent-checks,
+  .pg-threat-analytics,
+  .pg-recent-analysis {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+
+/* Crisp visible keyboard focus states */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #1E1E1E;
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
