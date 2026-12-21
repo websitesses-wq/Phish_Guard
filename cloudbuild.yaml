@@ -1,0 +1,84 @@
+substitutions:
+  _REGION: asia-south1
+  _SERVICE: phishguard
+  _REPO: phishguard
+
+options:
+  machineType: E2_HIGHCPU_8
+  logging: CLOUD_LOGGING_ONLY
+
+steps:
+  # 1. Ensure real Git LFS weights (model.safetensors, ~255 MB) are present.
+  - name: 'gcr.io/cloud-builders/git'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        set -euo pipefail
+        apt-get update -qq && apt-get install -y -qq git-lfs
+        git lfs install
+        MODEL="Trained_Models/message_distilbert/model/model.safetensors"
+        SIZE=$$(stat -c%s "$$MODEL" 2>/dev/null || echo 0)
+        echo "Initial model.safetensors size: $$SIZE bytes"
+        if [ "$$SIZE" -lt 100000000 ] && [ -d .git ]; then
+          git lfs pull || true
+          SIZE=$$(stat -c%s "$$MODEL" 2>/dev/null || echo 0)
+        fi
+        if [ "$$SIZE" -lt 100000000 ]; then
+          echo "Fetching model.safetensors via public repo LFS clone..."
+          git clone --depth 1 https://github.com/websitesses-wq/Phish_Guard.git /tmp/pg_lfs
+          cp /tmp/pg_lfs/Trained_Models/message_distilbert/model/model.safetensors "$$MODEL"
+          rm -rf /tmp/pg_lfs
+        fi
+        FINAL_SIZE=$$(stat -c%s "$$MODEL")
+        echo "Verified model.safetensors size: $$FINAL_SIZE bytes"
+        test "$$FINAL_SIZE" -gt 100000000
+
+  # 2. Ensure Artifact Registry Docker repository exists on brand-new projects.
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        set -euo pipefail
+        if ! gcloud artifacts repositories describe "${_REPO}" --location="${_REGION}" --project="$PROJECT_ID" >/dev/null 2>&1; then
+          gcloud artifacts repositories create "${_REPO}" \
+            --repository-format=docker \
+            --location="${_REGION}" \
+            --project="$PROJECT_ID" \
+            --description="PhishGuard container images"
+        fi
+
+  # 3. Build single full-stack container (React UI + FastAPI ML API on port 7860).
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:$BUILD_ID'
+      - '.'
+
+  # 4. Push image to Artifact Registry.
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:$BUILD_ID'
+
+  # 5. Deploy to Cloud Run (x86_64, 6 GiB RAM, 2 vCPU, public HTTPS).
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    args:
+      - 'run'
+      - 'deploy'
+      - '${_SERVICE}'
+      - '--image=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:$BUILD_ID'
+      - '--region=${_REGION}'
+      - '--platform=managed'
+      - '--port=7860'
+      - '--memory=6Gi'
+      - '--cpu=2'
+      - '--timeout=300'
+      - '--concurrency=10'
+      - '--set-env-vars=PHISHGUARD_TRUST_PROXY=true'
+      - '--allow-unauthenticated'
+
+images:
+  - '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:$BUILD_ID'
