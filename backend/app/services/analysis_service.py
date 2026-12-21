@@ -309,6 +309,7 @@ class AnalysisService:
         evidence: list[EvidenceItem],
         module_events: list[dict[str, Any]],
         save_history: bool,
+        device_key: str = "legacy",
     ) -> AnalysisResponse:
         risk, recs = self.risk_engine.aggregate(
             url_results=url_results,
@@ -325,6 +326,7 @@ class AnalysisService:
         if save_history:
             self.store.save_analysis_metadata(
                 request_id=request_id,
+                device_key=device_key,
                 input_type=input_type,
                 safe_summary=safe_summary,
                 created_at=now_iso,
@@ -356,7 +358,13 @@ class AnalysisService:
             disclaimer=self.risk_engine.disclaimer,
         )
 
-    def analyze_url(self, raw_url: str, include_reputation: bool = False, save_history: bool = False) -> AnalysisResponse:
+    def analyze_url(
+        self,
+        raw_url: str,
+        include_reputation: bool = False,
+        save_history: bool = False,
+        device_key: str = "legacy",
+    ) -> AnalysisResponse:
         req_id = new_request_id()
         evidence: list[EvidenceItem] = []
         reps: list[ReputationResult] = []
@@ -392,6 +400,7 @@ class AnalysisService:
             evidence=evidence,
             module_events=events,
             save_history=save_history,
+            device_key=device_key,
         )
 
     def analyze_message(
@@ -401,6 +410,7 @@ class AnalysisService:
         include_reputation: bool = False,
         save_history: bool = False,
         ocr_origin: bool = False,
+        device_key: str = "legacy",
     ) -> AnalysisResponse:
         req_id = new_request_id()
         evidence: list[EvidenceItem] = []
@@ -456,6 +466,7 @@ class AnalysisService:
             evidence=evidence,
             module_events=events,
             save_history=save_history,
+            device_key=device_key,
         )
 
     def analyze_screenshot(
@@ -466,6 +477,7 @@ class AnalysisService:
         override_text: str | None = None,
         include_reputation: bool = False,
         save_history: bool = False,
+        device_key: str = "legacy",
     ) -> AnalysisResponse:
         req_id = new_request_id()
         evidence: list[EvidenceItem] = []
@@ -554,6 +566,7 @@ class AnalysisService:
             evidence=evidence,
             module_events=events,
             save_history=save_history,
+            device_key=device_key,
         )
 
     def analyze_combined(
@@ -565,6 +578,7 @@ class AnalysisService:
         ocr_origin: bool = False,
         include_reputation: bool = False,
         save_history: bool = False,
+        device_key: str = "legacy",
     ) -> AnalysisResponse:
         req_id = new_request_id()
         evidence: list[EvidenceItem] = []
@@ -652,4 +666,5 @@ class AnalysisService:
             evidence=evidence,
             module_events=events,
             save_history=save_history,
+            device_key=device_key,
         )

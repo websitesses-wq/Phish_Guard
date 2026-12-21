@@ -272,3 +272,23 @@ def test_partial_result_when_url_model_missing(client: TestClient):
         assert body["risk"]["category"] != "LOW"
     finally:
         container.url_adapter.available = orig_avail
+
+
+def test_per_device_history_isolation(client: TestClient):
+    """Saved metadata history is strictly isolated per X-Device-Key header."""
+    h_a = {"X-Device-Key": "dev_device_alpha_0001"}
+    h_b = {"X-Device-Key": "dev_device_beta_0002"}
+
+    ra = client.post("/api/v1/analyze/url", json={"url": "https://alpha-only.test/check", "save_history": True}, headers=h_a)
+    assert ra.status_code == 200
+    req_a = ra.json()["request_id"]
+
+    # Device B cannot see or delete Device A's saved entry.
+    assert req_a not in [i["request_id"] for i in client.get("/api/v1/history", headers=h_b).json()["items"]]
+    assert client.delete(f"/api/v1/history/{req_a}", headers=h_b).status_code == 404
+    assert client.delete("/api/v1/history", headers=h_b).json()["deleted_count"] == 0
+
+    # Device A sees and can delete its own entry cleanly.
+    assert req_a in [i["request_id"] for i in client.get("/api/v1/history", headers=h_a).json()["items"]]
+    assert client.delete(f"/api/v1/history/{req_a}", headers=h_a).status_code == 200
+    assert req_a not in [i["request_id"] for i in client.get("/api/v1/history", headers=h_a).json()["items"]]

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -46,6 +47,14 @@ def _err(status_code: int, code: str, message: str, field: str | None = None, re
         error=ErrorDetail(code=code, message=message, field=field, retryable=retryable),
     )
     return JSONResponse(status_code=status_code, content=body.model_dump())
+
+
+_DEVICE_KEY_RE = re.compile(r"^[a-zA-Z0-9_-]{8,64}$")
+
+
+def _device_key(request: Request) -> str:
+    raw = request.headers.get("x-device-key", "").strip()
+    return raw if _DEVICE_KEY_RE.match(raw) else "legacy"
 
 
 def _container(request: Request) -> AppContainer:
@@ -104,6 +113,7 @@ def analyze_url(request: Request, payload: UrlAnalyzeRequest):
         payload.url,
         include_reputation=payload.include_reputation,
         save_history=payload.save_history,
+        device_key=_device_key(request),
     )
 
 
@@ -117,6 +127,7 @@ def analyze_message(request: Request, payload: MessageAnalyzeRequest):
         extract_urls=payload.extract_urls,
         include_reputation=payload.include_reputation,
         save_history=payload.save_history,
+        device_key=_device_key(request),
     )
 
 
@@ -146,6 +157,7 @@ async def analyze_screenshot(
             override_text=override_text,
             include_reputation=include_reputation,
             save_history=save_history,
+            device_key=_device_key(request),
         )
     finally:
         del raw_bytes
@@ -175,6 +187,7 @@ def analyze_combined(request: Request, payload: CombinedAnalyzeRequest):
         ocr_origin=payload.ocr_origin,
         include_reputation=payload.include_reputation,
         save_history=payload.save_history,
+        device_key=_device_key(request),
     )
 
 
@@ -368,7 +381,7 @@ def list_history(
     offset: int = Query(0, ge=0),
 ):
     c = _container(request)
-    items, total = c.store.list_history(limit=limit, offset=offset)
+    items, total = c.store.list_history(limit=limit, offset=offset, device_key=_device_key(request))
     return {
         "request_id": new_request_id(),
         "status": "completed",
@@ -382,7 +395,7 @@ def list_history(
 @router.delete("/history")
 def clear_history(request: Request):
     c = _container(request)
-    deleted = c.store.clear_history()
+    deleted = c.store.clear_history(device_key=_device_key(request))
     return {
         "request_id": new_request_id(),
         "status": "completed",
@@ -394,7 +407,7 @@ def clear_history(request: Request):
 @router.delete("/history/{request_id}")
 def delete_history_item(request: Request, request_id: str):
     c = _container(request)
-    ok = c.store.delete_history_item(request_id)
+    ok = c.store.delete_history_item(request_id, device_key=_device_key(request))
     if not ok:
         return _err(404, "HISTORY_NOT_FOUND", "Saved metadata entry not found.", field="request_id")
     return {

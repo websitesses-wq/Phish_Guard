@@ -38,7 +38,7 @@ app.add_middleware(
     allow_origins=list(settings.cors_origins),
     allow_credentials=False,
     allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type", "Accept"],
+    allow_headers=["Content-Type", "Accept", "X-Device-Key"],
 )
 
 
@@ -46,7 +46,12 @@ app.add_middleware(
 async def security_and_rate_limit_middleware(request: Request, call_next):
     container = getattr(request.app.state, "container", None)
     if container and request.url.path.startswith(settings.api_prefix):
-        client_ip = request.client.host if request.client else "local"
+        forwarded = request.headers.get("x-forwarded-for", "") if settings.trust_proxy else ""
+        client_ip = (
+            forwarded.split(",")[0].strip()
+            if forwarded
+            else (request.client.host if request.client else "local")
+        )
         if not container.rate_limiter.allow(client_ip):
             err = ErrorResponse(
                 request_id=new_request_id(),

@@ -13,6 +13,24 @@ import type {
 export const API_BASE = ((import.meta.env.VITE_API_BASE_URL as string | undefined) || '/api/v1').replace(/\/+$/, '');
 const BASE = API_BASE;
 
+function getDeviceKey(): string {
+  const storageKey = 'pg_device_key';
+  try {
+    let key = localStorage.getItem(storageKey);
+    if (!key || key.length < 12) {
+      const rand =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID().replace(/-/g, '')
+          : `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
+      key = `dev_${rand.slice(0, 24)}`;
+      localStorage.setItem(storageKey, key);
+    }
+    return key;
+  } catch {
+    return 'dev_ephemeral_session';
+  }
+}
+
 export class ApiError extends Error {
   code: string;
   field?: string | null;
@@ -29,9 +47,13 @@ export class ApiError extends Error {
 }
 
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
+  const headers = new Headers(init?.headers);
+  if (!headers.has('X-Device-Key')) {
+    headers.set('X-Device-Key', getDeviceKey());
+  }
   let res: Response;
   try {
-    res = await fetch(`${BASE}${path}`, init);
+    res = await fetch(`${BASE}${path}`, { ...init, headers });
   } catch {
     throw new ApiError(0, 'NETWORK_ERROR', 'Could not reach the PhishGuard API server. Make sure the backend is running.', null, true);
   }

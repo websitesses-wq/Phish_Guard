@@ -18,6 +18,7 @@ SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS analysis_record (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     request_id TEXT NOT NULL UNIQUE,
+    device_key TEXT NOT NULL DEFAULT 'legacy',
     input_type TEXT NOT NULL,
     safe_summary TEXT NOT NULL,
     created_at TEXT NOT NULL,
@@ -113,6 +114,10 @@ class MetadataStore:
     def _init_db(self) -> None:
         with self._lock, self._connect() as conn:
             conn.executescript(SCHEMA_SQL)
+            # Migrate existing databases created before per-device history isolation.
+            cols = {r["name"] for r in conn.execute("PRAGMA table_info(analysis_record)").fetchall()}
+            if "device_key" not in cols:
+                conn.execute("ALTER TABLE analysis_record ADD COLUMN device_key TEXT NOT NULL DEFAULT 'legacy'")
 
     def register_model(
         self,
@@ -155,6 +160,7 @@ class MetadataStore:
         self,
         *,
         request_id: str,
+        device_key: str = "legacy",
         input_type: str,
         safe_summary: str,
         created_at: str,
@@ -169,11 +175,12 @@ class MetadataStore:
             cur = conn.execute(
                 """
                 INSERT INTO analysis_record
-                (request_id, input_type, safe_summary, created_at, risk_category, status, model_versions, policy_version, user_opt_in)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
+                (request_id, device_key, input_type, safe_summary, created_at, risk_category, status, model_versions, policy_version, user_opt_in)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
                 """,
                 (
                     request_id,
+                    device_key[:64],
                     input_type,
                     safe_summary[:140],
                     created_at,
@@ -214,17 +221,20 @@ class MetadataStore:
                     ),
                 )
 
-    def list_history(self, limit: int = 100, offset: int = 0) -> tuple[list[dict[str, Any]], int]:
+    def list_history(self, limit: int = 100, offset: int = 0, device_key: str = "legacy") -> tuple[list[dict[str, Any]], int]:
         with self._lock, self._connect() as conn:
-            total = int(conn.execute("SELECT COUNT(*) FROM analysis_record").fetchone()[0])
+            total = int(
+                conn.execute("SELECT COUNT(*) FROM analysis_record WHERE device_key = ?", (device_key[:64],)).fetchone()[0]
+            )
             rows = conn.execute(
                 """
                 SELECT id, request_id, input_type, safe_summary, created_at, risk_category, status, model_versions, policy_version
                 FROM analysis_record
+                WHERE device_key = ?
                 ORDER BY id DESC
                 LIMIT ? OFFSET ?
                 """,
-                (limit, offset),
+                (device_key[:64], limit, offset),
             ).fetchall()
             items = []
             for r in rows:
@@ -245,14 +255,17 @@ class MetadataStore:
                 })
             return items, total
 
-    def delete_history_item(self, request_id: str) -> bool:
+    def delete_history_item(self, request_id: str, device_key: str = "legacy") -> bool:
         with self._lock, self._connect() as conn:
-            cur = conn.execute("DELETE FROM analysis_record WHERE request_id = ?", (request_id,))
+            cur = conn.execute(
+                "DELETE FROM analysis_record WHERE request_id = ? AND device_key = ?",
+                (request_id, device_key[:64]),
+            )
             return cur.rowcount > 0
 
-    def clear_history(self) -> int:
+    def clear_history(self, device_key: str = "legacy") -> int:
         with self._lock, self._connect() as conn:
-            cur = conn.execute("DELETE FROM analysis_record")
+            cur = conn.execute("DELETE FROM analysis_record WHERE device_key = ?", (device_key[:64],))
             return cur.rowcount
 
     def record_drift_samples(self, modality: str, features: dict[str, float], is_simulated: bool = False) -> None:

@@ -5,12 +5,16 @@ import type { SimulatorGrade, SimulatorOption, SimulatorProgress, SimulatorScena
 
 function getSessionKey(): string {
   const keyName = 'pg_sim_session_key';
-  let existing = sessionStorage.getItem(keyName);
-  if (!existing) {
-    existing = `sess_${Math.random().toString(36).slice(2, 10)}`;
-    sessionStorage.setItem(keyName, existing);
+  try {
+    let existing = localStorage.getItem(keyName);
+    if (!existing) {
+      existing = `sess_${Math.random().toString(36).slice(2, 12)}`;
+      localStorage.setItem(keyName, existing);
+    }
+    return existing;
+  } catch {
+    return `sess_${Math.random().toString(36).slice(2, 12)}`;
   }
-  return existing;
 }
 
 export function Simulator({ saveHistory }: { saveHistory: boolean }) {

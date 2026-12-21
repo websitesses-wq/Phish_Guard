@@ -39,6 +39,7 @@ class Settings:
 
     # Rate limit (requests per minute per client IP)
     rate_limit_rpm: int = int(os.getenv("PHISHGUARD_RATE_LIMIT_RPM", "120"))
+    trust_proxy: bool = os.getenv("PHISHGUARD_TRUST_PROXY", "false").strip().lower() in ("1", "true", "yes")
 
     # CORS origins for local frontend development
     cors_origins: tuple[str, ...] = tuple(
